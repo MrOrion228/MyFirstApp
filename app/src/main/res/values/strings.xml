@@ -1,5 +1,10 @@
 <resources>
+    <string name="menu_description">Menu</string>
+    <string name="avatar_description">User avatar</string>
     <string name="app_name">MyFirstApp</string>
     <string name="main_text">My First Application</string>
     <string name="student_info">Student: Your Name\nGroup: Your Group</string>
+    <string name="like_description">Like</string>
+    <string name="share_description">Share</string>
+    <string name="views_description">Visibility</string>
 </resources>
