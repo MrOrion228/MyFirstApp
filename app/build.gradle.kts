@@ -4,9 +4,14 @@ plugins {
 }
 
 android {
-    namespace = "ru.alifanov.myfirstapp"
+
+    buildFeatures {
+        viewBinding = true
+    }
+        namespace = "ru.alifanov.myfirstapp"
     compileSdk {
         version = release(36)
+
     }
 
     defaultConfig {

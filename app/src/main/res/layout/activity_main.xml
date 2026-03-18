@@ -20,18 +20,18 @@
 
     <TextView
         android:id="@+id/author"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_width="257dp"
+        android:layout_height="18dp"
         android:layout_marginStart="16dp"
+        android:ellipsize="end"
+        android:singleLine="true"
+        android:text="Нетология. Университет интернет-профессий"
         android:textSize="16sp"
         android:textStyle="bold"
-        android:singleLine="true"
-        android:ellipsize="end"
-        app:layout_constraintStart_toEndOf="@id/avatar"
-        app:layout_constraintEnd_toStartOf="@id/menu"
-        app:layout_constraintTop_toTopOf="@id/avatar"
         app:layout_constraintBottom_toTopOf="@id/published"
-        android:text="Нетология. Университет интернет-профессий" />
+        app:layout_constraintEnd_toStartOf="@id/menu"
+        app:layout_constraintStart_toEndOf="@id/avatar"
+        app:layout_constraintTop_toTopOf="@id/avatar" />
 
     <TextView
         android:id="@+id/published"
