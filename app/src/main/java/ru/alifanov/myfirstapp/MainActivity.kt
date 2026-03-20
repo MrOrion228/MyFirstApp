@@ -1,139 +1,110 @@
 package ru.alifanov.myfirstapp
 
 import android.os.Bundle
+import android.view.View
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.widget.addTextChangedListener
+import ru.alifanov.myfirstapp.adapter.OnPostInteractionListener
+import ru.alifanov.myfirstapp.adapter.PostsAdapter
 import ru.alifanov.myfirstapp.databinding.ActivityMainBinding
 import ru.alifanov.myfirstapp.dto.Post
 import ru.alifanov.myfirstapp.viewmodel.PostViewModel
-import java.text.DecimalFormat
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
-
-    // Делегирование создания ViewModel
     private val viewModel: PostViewModel by viewModels()
+
+    // ID поста, который редактируется (0 = новый пост)
+    private var editingPostId: Long = 0L
+
+    private val interactionListener = object : OnPostInteractionListener {
+        override fun onLike(post: Post) {
+            viewModel.likeById(post.id)
+        }
+
+        override fun onShare(post: Post) {
+            viewModel.shareById(post.id)
+            Toast.makeText(this@MainActivity, "Репост +1", Toast.LENGTH_SHORT).show()
+        }
+
+        override fun onEdit(post: Post) {
+            editingPostId = post.id
+            binding.content.setText(post.content)
+            binding.content.setSelection(binding.content.text.length)
+            binding.content.requestFocus()
+            showKeyboard(binding.content)
+            binding.cancelGroup.visibility = View.VISIBLE
+        }
+
+        override fun onRemove(post: Post) {
+            viewModel.removeById(post.id)
+            Toast.makeText(this@MainActivity, "Пост удален", Toast.LENGTH_SHORT).show()
+        }
+
+        override fun onAvatarClick(post: Post) {
+            Toast.makeText(this@MainActivity, "Профиль: ${post.author}", Toast.LENGTH_SHORT).show()
+            viewModel.increaseViews(post.id)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        println("Activity: onCreate")
+
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // Подписываемся на изменения данных
-        viewModel.data.observe(this) { post ->
-            // Этот код будет выполняться каждый раз, когда данные изменяются
-            bindPost(post)
+
+        val adapter = PostsAdapter(interactionListener)
+        binding.list.adapter = adapter
+
+        viewModel.data.observe(this) { posts ->
+            adapter.submitList(posts)
         }
 
-        setupClickListeners()
-    }
-    override fun onStart() {
-        super.onStart()
-        println("Activity: onStart")
-    }
+        binding.content.addTextChangedListener { text ->
+            viewModel.changeContent(text.toString())
+        }
 
-    override fun onResume() {
-        super.onResume()
-        println("Activity: onResume")
-    }
+        binding.save.setOnClickListener {
+            val text = binding.content.text.toString()
+            if (text.isBlank()) {
+                Toast.makeText(this, "Введите текст поста", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
 
-    override fun onPause() {
-        super.onPause()
-        println("Activity: onPause")
-    }
-
-    override fun onStop() {
-        super.onStop()
-        println("Activity: onStop")
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        println("Activity: onDestroy")
-    }
-
-    private fun bindPost(post: Post) {
-        binding.apply {
-            author.text = post.author
-            published.text = post.published
-            content.text = post.content
-
-            // Форматируем и отображаем счетчики
-            likeCount.text = formatCount(post.likes)
-            shareCount.text = formatCount(post.shares)
-            viewsCount.text = formatCount(post.views)
-
-            // Устанавливаем иконку лайка в зависимости от состояния
-            if (post.likedByMe) {
-                like.setImageResource(R.drawable.ic_like_filled)
+            if (editingPostId != 0L) {
+                viewModel.saveEditedPost(editingPostId, text)
+                editingPostId = 0L
             } else {
-                like.setImageResource(R.drawable.favorite)
+                // Создаем новый пост
+                viewModel.changeContent(text)
+                viewModel.save()
             }
 
-            // Пример с ссылкой
-            linkTitle.text = "Новая Нетология: 4 уровня карьеры"
-            linkUrl.text = "netology.ru"
+            binding.content.text.clear()
+            binding.cancelGroup.visibility = View.GONE
+            hideKeyboard(binding.content)
+        }
+
+        binding.cancel.setOnClickListener {
+            editingPostId = 0L
+            binding.content.text.clear()
+            binding.cancelGroup.visibility = View.GONE
+            hideKeyboard(binding.content)
+            viewModel.cancelEdit()
         }
     }
 
-    private fun setupClickListeners() {
-        binding.apply {
-            // Обработка лайка - вызываем метод ViewModel
-            like.setOnClickListener {
-                viewModel.like()
-                Toast.makeText(this@MainActivity, "Лайк", Toast.LENGTH_SHORT).show()
-            }
-
-            // Обработка репоста - вызываем метод ViewModel
-            share.setOnClickListener {
-                viewModel.share()
-                Toast.makeText(this@MainActivity, "Репост +1", Toast.LENGTH_SHORT).show()
-            }
-
-            menu.setOnClickListener {
-                Toast.makeText(this@MainActivity, "Меню поста", Toast.LENGTH_SHORT).show()
-            }
-
-            avatar.setOnClickListener {
-                Toast.makeText(this@MainActivity, "Профиль автора", Toast.LENGTH_SHORT).show()
-                // Увеличиваем просмотры при клике на аватар (для примера)
-                viewModel.increaseViews()
-            }
-
-            // Для исследования поведения
-            root.setOnClickListener {
-                println("CLICK: корневой layout")
-                Toast.makeText(this@MainActivity, "Клик по фону", Toast.LENGTH_SHORT).show()
-            }
-        }
+    private fun hideKeyboard(view: View) {
+        val imm = getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
+        imm.hideSoftInputFromWindow(view.windowToken, 0)
     }
 
-    private fun formatCount(count: Int): String {
-        return when {
-            count >= 1_000_000 -> {
-                val millions = count / 1_000_000.0
-                if (millions % 1.0 == 0.0) {
-                    "${millions.toInt()}M"
-                } else {
-                    DecimalFormat(".").format(millions) + "M"
-                }
-            }
-            count >= 10_000 -> {
-                "${count / 1000}K"
-            }
-            count >= 1_000 -> {
-                val thousands = count / 1000.0
-                if (thousands % 1.0 == 0.0) {
-                    "${thousands.toInt()}K"
-                } else {
-                    DecimalFormat(".").format(thousands) + "K"
-                }
-            }
-            else -> count.toString()
-        }
+    private fun showKeyboard(view: View) {
+        val imm = getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
+        imm.showSoftInput(view, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT)
     }
-
 }

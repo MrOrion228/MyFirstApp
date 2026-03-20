@@ -7,4 +7,11 @@
     <string name="like_description">Like</string>
     <string name="share_description">Share</string>
     <string name="views_description">Visibility</string>
+    <string name="edit_post">Edit</string>
+    <string name="remove_post">Delete</string>
+    <string name="post_hint">How do you do?</string>
+    <string name="save_post">Post</string>
+    <string name="cancel_edit_hint">Edit hint...</string>
+    <string name="cancel_edit">Cancel</string>
+
 </resources>
