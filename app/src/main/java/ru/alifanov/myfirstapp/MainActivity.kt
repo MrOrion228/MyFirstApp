@@ -11,7 +11,6 @@ import java.text.DecimalFormat
 
 class MainActivity : AppCompatActivity() {
 
-
     private lateinit var binding: ActivityMainBinding
 
     // Делегирование создания ViewModel
