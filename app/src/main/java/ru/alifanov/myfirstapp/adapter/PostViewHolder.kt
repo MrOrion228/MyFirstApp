@@ -19,17 +19,12 @@ class PostViewHolder(
             published.text = post.published
             content.text = post.content
 
-            likeCount.text = formatCount(post.likes)
-            shareCount.text = formatCount(post.shares)
-            viewsCount.text = formatCount(post.views)
+            like.isChecked = post.likedByMe
+            like.text = formatCount(post.likes)
 
-            // Устанавливаем иконку лайка
-            like.setImageResource(
-                if (post.likedByMe) R.drawable.ic_like_filled
-                else R.drawable.favorite
-            )
+            share.text = formatCount(post.shares)
+             views.text = formatCount(post.views)
 
-            // Обработчики кликов
             like.setOnClickListener {
                 listener.onLike(post)
             }
@@ -42,18 +37,16 @@ class PostViewHolder(
                 listener.onAvatarClick(post)
             }
 
-            // Кнопка меню с PopupMenu
             menu.setOnClickListener { view ->
                 showPopupMenu(view, post)
             }
         }
     }
+
     private fun showPopupMenu(anchor: View, post: Post) {
         PopupMenu(anchor.context, anchor).apply {
-            // Загружаем меню из ресурса
             inflate(R.menu.post_menu)
 
-            // Обрабатываем выбор пунктов
             setOnMenuItemClickListener { menuItem ->
                 when (menuItem.itemId) {
                     R.id.edit -> {
