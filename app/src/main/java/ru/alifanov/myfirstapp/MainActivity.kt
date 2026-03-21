@@ -56,7 +56,6 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-
         val adapter = PostsAdapter(interactionListener)
         binding.list.adapter = adapter
 

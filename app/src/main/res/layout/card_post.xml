@@ -7,108 +7,173 @@
     android:layout_height="wrap_content"
     android:padding="16dp">
 
+    <!-- Аватар автора -->
     <ImageView
         android:id="@+id/avatar"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
         android:contentDescription="@string/avatar_description"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         tools:src="@drawable/ic_launcher_foreground" />
 
+    <!-- Имя автора -->
     <TextView
         android:id="@+id/author"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
+        android:layout_marginStart="12dp"
         android:layout_marginEnd="8dp"
         android:ellipsize="end"
         android:maxLines="1"
-        android:textSize="16sp"
+        android:textSize="14sp"
         android:textStyle="bold"
         app:layout_constraintEnd_toStartOf="@id/menu"
         app:layout_constraintStart_toEndOf="@id/avatar"
         app:layout_constraintTop_toTopOf="@id/avatar"
         tools:text="Нетология. Университет интернет-профессий будущего" />
 
+    <!-- Дата публикации -->
     <TextView
         android:id="@+id/published"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:textSize="12sp"
+        android:textSize="11sp"
         android:textColor="@android:color/darker_gray"
         app:layout_constraintStart_toStartOf="@id/author"
         app:layout_constraintEnd_toEndOf="@id/author"
         app:layout_constraintTop_toBottomOf="@id/author"
         tools:text="21 мая в 18:36" />
 
-    <com.google.android.material.button.MaterialButton
+    <!-- Кнопка меню -->
+    <ImageView
         android:id="@+id/menu"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:src="@drawable/ic_menu"
         android:contentDescription="@string/menu_description"
-        app:icon="@drawable/ic_menu"
-        app:iconGravity="textStart"
-        style="@style/Widget.AppTheme.MenuButton"
+        android:background="?selectableItemBackgroundBorderless"
+        android:padding="4dp"
+        app:tint="@color/gray_600"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="@id/avatar" />
 
+    <!-- Содержание поста -->
     <TextView
         android:id="@+id/content"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="12dp"
         android:textSize="14sp"
+        android:lineSpacingExtra="2dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@id/avatar"
         tools:text="Привет, это новая Нетология! Когда-то Нетология начиналась с интенсивов по онлайн-маркетингу. Затем появились курсы по дизайну, разработке, аналитике и управлению." />
 
+    <!-- Блок с действиями -->
     <LinearLayout
         android:id="@+id/actions"
-        android:layout_width="0dp"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="12dp"
         android:orientation="horizontal"
-        android:gravity="center_vertical"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@id/content">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/like"
+        <!-- Кнопка лайка -->
+        <LinearLayout
+            android:id="@+id/like_container"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:checkable="true"
-            android:contentDescription="@string/like_description"
-            app:icon="@drawable/favorite"
-            app:iconGravity="textStart"
-            android:text="0"
-            style="@style/Widget.AppTheme.LikeButton" />
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="?selectableItemBackgroundBorderless"
+            android:padding="8dp"
+            android:clickable="true"
+            android:focusable="true">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/share"
+            <ImageView
+                android:id="@+id/like_icon"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:src="@drawable/favorite"
+                android:contentDescription="@string/like_description"
+                app:tint="@color/gray_600" />
+
+            <TextView
+                android:id="@+id/like_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:textSize="12sp"
+                android:textColor="@color/gray_600"
+                tools:text="999" />
+
+        </LinearLayout>
+
+        <!-- Кнопка репоста -->
+        <LinearLayout
+            android:id="@+id/share_container"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
-            android:contentDescription="@string/share_description"
-            app:icon="@drawable/ic_share"
-            app:iconGravity="textStart"
-            android:text="0"
-            style="@style/Widget.AppTheme.ShareButton" />
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="?selectableItemBackgroundBorderless"
+            android:padding="8dp"
+            android:clickable="true"
+            android:focusable="true">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/views"
+            <ImageView
+                android:id="@+id/share_icon"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:src="@drawable/ic_share"
+                android:contentDescription="@string/share_description"
+                app:tint="@color/gray_600" />
+
+            <TextView
+                android:id="@+id/share_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:textSize="12sp"
+                android:textColor="@color/gray_600"
+                tools:text="25" />
+
+        </LinearLayout>
+
+        <!-- Кнопка просмотров -->
+        <LinearLayout
+            android:id="@+id/views_container"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:padding="8dp"
             android:clickable="false"
-            android:focusable="false"
-            android:contentDescription="@string/views_description"
-            app:icon="@drawable/visibility"
-            app:iconGravity="textStart"
-            android:text="0"
-            style="@style/Widget.AppTheme.ShareButton" />
+            android:focusable="false">
+
+            <ImageView
+                android:id="@+id/views_icon"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:src="@drawable/visibility"
+                android:contentDescription="@string/views_description"
+                app:tint="@color/gray_600" />
+
+            <TextView
+                android:id="@+id/views_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:textSize="12sp"
+                android:textColor="@color/gray_600"
+                tools:text="5.7K" />
+
+        </LinearLayout>
 
     </LinearLayout>
 
