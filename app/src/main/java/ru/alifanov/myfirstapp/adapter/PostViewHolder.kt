@@ -1,12 +1,21 @@
 package ru.alifanov.myfirstapp.adapter
 
+import android.content.Context
+import android.util.Log
+import android.content.Intent
+import android.graphics.Color
+import android.net.Uri
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.PopupMenu
 import android.widget.TextView
+import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import ru.alifanov.myfirstapp.R
+import ru.alifanov.myfirstapp.databinding.ItemVideoBinding
 import ru.alifanov.myfirstapp.dto.Post
 import java.text.DecimalFormat
 
@@ -21,53 +30,85 @@ class PostViewHolder(
     private val published: TextView = itemView.findViewById(R.id.published)
     private val content: TextView = itemView.findViewById(R.id.content)
     private val menu: ImageView = itemView.findViewById(R.id.menu)
+    private val videoContainer: ViewGroup = itemView.findViewById(R.id.videoContainer)
 
-    private val likeContainer: View = itemView.findViewById(R.id.like_container)
-    private val likeIcon: ImageView = itemView.findViewById(R.id.like_icon)
+    // Кнопки и счётчики
+    private val likeContainer: View = itemView.findViewById(R.id.like)
+    private val likeIcon: ImageView = itemView.findViewById(R.id.like)
     private val likeCount: TextView = itemView.findViewById(R.id.like_count)
 
-    private val shareContainer: View = itemView.findViewById(R.id.share_container)
+    private val shareContainer: View = itemView.findViewById(R.id.share)
     private val shareCount: TextView = itemView.findViewById(R.id.share_count)
 
     private val viewsCount: TextView = itemView.findViewById(R.id.views_count)
 
     fun bind(post: Post) {
-        // Установка текста
         author.text = post.author
         published.text = post.published
         content.text = post.content
 
-        // Установка счетчиков
+        // Устанавливаем счётчики
         likeCount.text = formatCount(post.likes)
         shareCount.text = formatCount(post.shares)
         viewsCount.text = formatCount(post.views)
 
-        // Настройка цвета лайка (иконка и текст)
-        val likeColor = if (post.likedByMe) {
-            ContextCompat.getColor(itemView.context, R.color.purple_500)
+        // Устанавливаем иконку лайка
+        if (post.likedByMe) {
+            likeIcon.setImageResource(R.drawable.ic_like_filled)
+            likeIcon.setColorFilter(ContextCompat.getColor(itemView.context, R.color.purple_500))
         } else {
-            ContextCompat.getColor(itemView.context, R.color.gray_600)
+            likeIcon.setImageResource(R.drawable.favorite)
+            likeIcon.setColorFilter(ContextCompat.getColor(itemView.context, R.color.purple_500))
         }
-        likeIcon.setColorFilter(likeColor)
-        likeCount.setTextColor(likeColor)
+
+        // Обработка видео
+        if (post.video.isNullOrBlank()) {
+            // Если видео нет, скрываем контейнер
+            videoContainer.visibility = View.GONE
+        } else {
+            // Если видео есть, показываем контейнер
+            videoContainer.visibility = View.VISIBLE
+            videoContainer.removeAllViews()
+
+            // Инфлейтим layout видео
+            val videoBinding = ItemVideoBinding.inflate(
+                LayoutInflater.from(itemView.context),
+                videoContainer,
+                true
+            )
+
+            // Устанавливаем текст видео (можно показать короткую ссылку)
+            videoBinding.videoUrl.text = post.video
+
+            // Обработка клика на весь блок видео
+            videoContainer.setOnClickListener {
+                openVideo(post.video!!)
+            }
+        }
 
         // Обработчики кликов
-        likeContainer.setOnClickListener {
-            listener.onLike(post)
-        }
+        likeContainer.setOnClickListener { listener.onLike(post) }
+        shareContainer.setOnClickListener { listener.onShare(post) }
+        avatar.setOnClickListener { listener.onAvatarClick(post) }
 
-        shareContainer.setOnClickListener {
-            listener.onShare(post)
-        }
-
-        avatar.setOnClickListener {
-            listener.onAvatarClick(post)
-        }
-
+        // Кнопка меню
         menu.setOnClickListener { view ->
             showPopupMenu(view, post)
         }
     }
+
+    private fun openVideo(videoUrl: String) {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(videoUrl))
+        val packageManager = itemView.context.packageManager
+        val activities = packageManager.queryIntentActivities(intent, 0)
+
+        Log.d("VideoIntent", "queryIntentActivities: $activities")
+
+        val resolveInfo = intent.resolveActivity(packageManager)
+        Log.d("VideoIntent", "resolveActivity: $resolveInfo")
+
+    }
+
 
     private fun showPopupMenu(anchor: View, post: Post) {
         PopupMenu(anchor.context, anchor).apply {

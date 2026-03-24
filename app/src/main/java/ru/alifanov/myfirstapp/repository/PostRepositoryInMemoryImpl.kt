@@ -9,6 +9,7 @@ import java.util.Locale
 
 class PostRepositoryInMemoryImpl : PostRepository {
 
+
     // Счетчик для генерации ID
     private var nextId = 5L
 
@@ -26,7 +27,8 @@ class PostRepositoryInMemoryImpl : PostRepository {
             likedByMe = false,
             likes = 999,
             shares = 25,
-            views = 5700
+            views = 5700,
+            video = null
         ),
         Post(
             id = 2,
@@ -37,33 +39,14 @@ class PostRepositoryInMemoryImpl : PostRepository {
             likedByMe = false,
             likes = 342,
             shares = 89,
-            views = 2300
+            views = 2300,
+            video = " https://youtu.be/4jSgIhsNU94?si=Ptf0OdBuoQlzJ7S3"
         ),
-        Post(
-            id = 3,
-            author = "Kotlin Weekly",
-            authorId = 4,
-            content = "Kotlin 2.0.0 released! Что нового в языке? Смотрим обновления компилятора и стандартной библиотеки.",
-            published = "23 мая в 09:42",
-            likedByMe = true,
-            likes = 1250,
-            shares = 420,
-            views = 8900
-        ),
-        Post(
-            id = 4,
-            author = "Google I/O",
-            authorId = 5,
-            content = "Анонсированы новые возможности для разработчиков: Compose UI, Wear OS 5, Android 15 Beta",
-            published = "20 мая в 20:00",
-            likedByMe = false,
-            likes = 5678,
-            shares = 1234,
-            views = 45000
-        )
     )
 
+
     private val _data = MutableLiveData(posts)
+
 
     override fun getAll(): LiveData<List<Post>> = _data
 
