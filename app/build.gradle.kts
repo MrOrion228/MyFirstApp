@@ -63,4 +63,5 @@ dependencies {
     implementation("androidx.activity:activity-ktx:1.13.0")
     implementation("com.google.android.material:material:1.10.0")
     implementation("androidx.fragment:fragment-ktx:1.8.9")
+    implementation("com.google.code.gson:gson:2.10.1")
 }

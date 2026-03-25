@@ -40,7 +40,7 @@ class PostRepositoryInMemoryImpl : PostRepository {
             likes = 342,
             shares = 89,
             views = 2300,
-            video = " https://youtu.be/4jSgIhsNU94?si=Ptf0OdBuoQlzJ7S3"
+            video = " https://yandex.ru/video/preview/9760293612721093236"
         ),
     )
 

@@ -1,17 +1,21 @@
 package ru.alifanov.myfirstapp.viewmodel
 
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
 import ru.alifanov.myfirstapp.dto.Post
 import ru.alifanov.myfirstapp.repository.PostRepository
-import ru.alifanov.myfirstapp.repository.PostRepositoryInMemoryImpl
+import ru.alifanov.myfirstapp.repository.PostRepositoryFileImpl
 
-class PostViewModel : ViewModel() {
+class PostViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val repository: PostRepository = PostRepositoryInMemoryImpl()
+    // Используем файловую реализацию с передачей контекста приложения
+    private val repository: PostRepository = PostRepositoryFileImpl(application)
 
-    // Пустой пост для создания нового
+    // Данные из репозитория
+    val data: LiveData<List<Post>> = repository.getAll()
+
     private val empty = Post(
         id = 0,
         author = "",
@@ -21,37 +25,20 @@ class PostViewModel : ViewModel() {
         likedByMe = false,
         likes = 0,
         shares = 0,
-        views = 0
+        views = 0,
+        video = null
     )
 
-    // Список всех постов
-    val data: LiveData<List<Post>> = repository.getAll()
-
-    // Редактируемый пост
     private val _edited = MutableLiveData(empty)
     val edited: LiveData<Post> = _edited
 
-    // Флаг, показываем ли панель отмены
     private val _editingMode = MutableLiveData(false)
     val editingMode: LiveData<Boolean> = _editingMode
 
     fun likeById(id: Long) = repository.likeById(id)
-
     fun shareById(id: Long) = repository.shareById(id)
-
     fun increaseViews(id: Long) = repository.increaseViews(id)
-
     fun removeById(id: Long) = repository.removeById(id)
-    fun saveEditedPost(postId: Long, newContent: String) {
-        val currentPosts = data.value ?: return
-        val existingPost = currentPosts.find { it.id == postId } ?: return
-
-        val updatedPost = existingPost.copy(content = newContent)
-        repository.save(updatedPost)
-        _edited.value = empty
-        _editingMode.value = false
-    }
-
 
     fun save() {
         _edited.value?.let { post ->
@@ -59,9 +46,17 @@ class PostViewModel : ViewModel() {
                 repository.save(post)
             }
         }
-        // Сбрасываем режим редактирования
         _edited.value = empty
         _editingMode.value = false
+    }
+
+    fun saveEditedPost(postId: Long, newContent: String) {
+        // Получаем текущий список постов из репозитория
+        val currentPosts = data.value
+        val updatedPost = currentPosts?.find { it.id == postId }?.copy(content = newContent)
+        if (updatedPost != null) {
+            repository.save(updatedPost)
+        }
     }
 
     fun edit(post: Post) {
