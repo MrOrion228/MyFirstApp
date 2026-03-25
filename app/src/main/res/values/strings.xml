@@ -24,5 +24,8 @@
     <string name="error_no_video_app">Application by play video not founded</string>
     <string name="error_cannot_open_video">Video not open</string>
     <string name="share_post_via">share via</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="post_removed">Post removed</string>
 
 </resources>
