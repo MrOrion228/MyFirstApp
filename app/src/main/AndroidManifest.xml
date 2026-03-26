@@ -13,26 +13,18 @@
         <activity
             android:name=".AppActivity"
             android:exported="true">
-
-            <!-- Подключаем граф навигации -->
             <nav-graph android:value="@navigation/nav_main" />
-
-            <!-- Intent фильтр для получения SEND интентов -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
             </intent-filter>
-
-            <!-- Intent фильтр для лаунчера -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
     </application>
-
     <queries>
         <intent>
             <action android:name="android.intent.action.VIEW" />

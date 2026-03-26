@@ -11,11 +11,10 @@ class AppActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_app)
 
-        // Обработка входящего интента
         handleIntent(intent)
     }
 
-    override fun onNewIntent(intent: Intent) { // параметр Intent, не Intent?
+    override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleIntent(intent)
     }

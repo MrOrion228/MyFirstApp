@@ -6,14 +6,18 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import ru.alifanov.myfirstapp.dto.Post
 import ru.alifanov.myfirstapp.repository.PostRepository
-import ru.alifanov.myfirstapp.repository.PostRepositoryFileImpl
+import ru.alifanov.myfirstapp.repository.PostRepositorySQLiteImpl
+import ru.alifanov.myfirstapp.db.AppDb
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class PostViewModel(application: Application) : AndroidViewModel(application) {
 
-    // Используем файловую реализацию с передачей контекста приложения
-    private val repository: PostRepository = PostRepositoryFileImpl(application)
+    private val repository: PostRepository = PostRepositorySQLiteImpl(
+        AppDb.getInstance(application).postDao
+    )
 
-    // Данные из репозитория
     val data: LiveData<List<Post>> = repository.getAll()
 
     private val empty = Post(
@@ -51,7 +55,6 @@ class PostViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun saveEditedPost(postId: Long, newContent: String) {
-        // Получаем текущий список постов из репозитория
         val currentPosts = data.value
         val updatedPost = currentPosts?.find { it.id == postId }?.copy(content = newContent)
         if (updatedPost != null) {

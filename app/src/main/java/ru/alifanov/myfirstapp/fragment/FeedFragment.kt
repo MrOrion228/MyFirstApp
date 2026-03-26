@@ -81,13 +81,12 @@ class FeedFragment : Fragment() {
         val adapter = PostsAdapter(interactionListener)
         binding.list.adapter = adapter
 
-        // Важно: используем viewLifecycleOwner для подписки
+
         viewModel.data.observe(viewLifecycleOwner) { posts ->
             adapter.submitList(posts)
         }
 
         binding.fab.setOnClickListener {
-            // Переход к созданию нового поста
             findNavController().navigate(R.id.action_feedFragment_to_newPostFragment)
         }
     }
